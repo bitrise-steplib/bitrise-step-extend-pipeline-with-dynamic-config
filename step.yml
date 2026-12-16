@@ -1,0 +1,79 @@
+title: Extend Pipeline with Dynamic Configuration
+summary: Adds the Workflows of a generated bitrise.yml to the running Pipeline.
+description: |-
+  Adds Workflows to the Pipeline that is running, based on a bitrise.yml that an earlier Step of this Workflow generated.
+
+  Bitrise treats a Workflow that contains this Step as a generator Workflow. Run the generator as part of a Pipeline, generate a bitrise.yml in an earlier Step, then pass it to this Step either as a string (`content`) or as a file (`content_file_path`). Set exactly one of the two.
+
+  The Step sends the generated YAML to Bitrise, which merges the Workflows of one of its Pipelines into the running Pipeline. If the generated YAML defines a single Pipeline, that one is used. If it defines more than one, set `pipeline_name` to choose. Other Pipelines in the generated YAML are ignored.
+
+  The Step fails if Bitrise rejects the generated YAML, for example because it is invalid or the merged Pipeline would exceed a limit. The error message from Bitrise is printed in the log.
+website: https://github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config
+source_code_url: https://github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config
+support_url: https://github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config/issues
+
+type_tags:
+- utility
+
+toolkit:
+  go:
+    package_name: github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config
+
+inputs:
+- content:
+  opts:
+    title: Generated bitrise.yml content
+    summary: The generated bitrise.yml as a string. Set either this or `content_file_path`.
+    description: |-
+      The generated bitrise.yml as a string.
+
+      Set exactly one of `content` and `content_file_path`.
+- content_file_path:
+  opts:
+    title: Generated bitrise.yml path
+    summary: Path to a file that contains the generated bitrise.yml. Set either this or `content`.
+    description: |-
+      Path to a file that contains the generated bitrise.yml. The Step reads the file and sends its contents.
+
+      Set exactly one of `content` and `content_file_path`.
+- pipeline_name:
+  opts:
+    title: Pipeline of the generated YAML
+    summary: Which Pipeline of the generated YAML to add. Required only if it defines more than one.
+    description: |-
+      Which Pipeline of the generated bitrise.yml to add to the running Pipeline.
+
+      Leave it empty if the generated YAML defines exactly one Pipeline: that one is used. Required if it defines more than one. This is not the name of the running Pipeline.
+
+- app_url: $BITRISE_APP_URL
+  opts:
+    category: API settings
+    title: Bitrise app URL
+    summary: URL of the app on Bitrise. The extend request goes to this app.
+    is_required: true
+    is_dont_change_value: true
+- build_slug: $BITRISE_BUILD_SLUG
+  opts:
+    category: API settings
+    title: Bitrise build slug
+    summary: Slug of the generator Workflow's build on Bitrise.
+    is_required: true
+    is_dont_change_value: true
+- build_api_token: $BITRISE_BUILD_API_TOKEN
+  opts:
+    category: API settings
+    title: Bitrise build API token
+    summary: The build's API token. Bitrise uses it to check that the request comes from this build.
+    is_required: true
+    is_sensitive: true
+    is_dont_change_value: true
+
+- is_debug: "false"
+  opts:
+    category: Debug
+    title: Enable debug logging
+    summary: If set to true, the Step prints debug logs.
+    is_required: true
+    value_options:
+    - "true"
+    - "false"
