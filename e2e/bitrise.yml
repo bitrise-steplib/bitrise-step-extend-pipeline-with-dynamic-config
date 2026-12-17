@@ -1,0 +1,86 @@
+format_version: "11"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+
+app:
+  envs:
+  - FAKE_SERVER_PORT: "8765"
+  - GENERATED_YML: |-
+      workflows:
+        generated_workflow:
+          steps:
+          - script@1: {}
+      pipelines:
+        generated:
+          workflows:
+            generated_workflow: {}
+
+workflows:
+  test_content_input:
+    before_run:
+    - _start_fake_server
+    steps:
+    - path::./:
+        title: Step test - content input
+        inputs:
+        - content: $GENERATED_YML
+        - app_url: http://127.0.0.1:$FAKE_SERVER_PORT/app/e2e-app
+        - build_slug: e2e-build
+        - build_api_token: e2e-token
+        - is_debug: "true"
+    after_run:
+    - _stop_fake_server
+
+  test_content_file_path_input:
+    before_run:
+    - _start_fake_server
+    steps:
+    - script@1:
+        title: Write generated YAML to a file
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            mkdir -p _tmp
+            printf '%s\n' "$GENERATED_YML" > _tmp/generated.yml
+    - path::./:
+        title: Step test - content_file_path input
+        inputs:
+        - content_file_path: _tmp/generated.yml
+        - pipeline_name: generated
+        - app_url: http://127.0.0.1:$FAKE_SERVER_PORT/app/e2e-app
+        - build_slug: e2e-build
+        - build_api_token: e2e-token
+    after_run:
+    - _stop_fake_server
+
+  _start_fake_server:
+    steps:
+    - script@1:
+        title: Start fake extend endpoint
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            mkdir -p _tmp
+            nohup python3 e2e/fake_extend_server.py "$FAKE_SERVER_PORT" > _tmp/fake_server.log 2>&1 &
+            echo $! > _tmp/fake_server.pid
+            for _ in $(seq 1 50); do
+              if curl -sf "http://127.0.0.1:$FAKE_SERVER_PORT/" > /dev/null; then
+                exit 0
+              fi
+              sleep 0.1
+            done
+            cat _tmp/fake_server.log
+            exit 1
+
+  _stop_fake_server:
+    steps:
+    - script@1:
+        title: Stop fake extend endpoint
+        is_always_run: true
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -uo pipefail
+            kill "$(cat _tmp/fake_server.pid)" || true
+            cat _tmp/fake_server.log
