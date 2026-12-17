@@ -1,5 +1,5 @@
 title: Extend Pipeline with Dynamic Configuration
-summary: Adds the Workflows of a generated bitrise.yml to the running Pipeline.
+summary: Adds dynamically generated Workflows to the running Pipeline.
 description: |-
   Adds Workflows to the Pipeline that is running, based on a bitrise.yml that an earlier Step of this Workflow generated.
 
@@ -39,9 +39,9 @@ inputs:
 - pipeline_name:
   opts:
     title: Pipeline of the generated YAML
-    summary: Which Pipeline of the generated YAML to add. Required only if it defines more than one.
+    summary: Which Pipeline to select from the generated bitrise.yml. Required only if it defines more than one.
     description: |-
-      Which Pipeline of the generated bitrise.yml to add to the running Pipeline.
+      Which Pipeline to select from the generated bitrise.yml.
 
       Leave it empty if the generated YAML defines exactly one Pipeline: that one is used. Required if it defines more than one. This is not the name of the running Pipeline.
 

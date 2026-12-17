@@ -2,7 +2,7 @@
 
 [![Step changelog](https://shields.io/github/v/release/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config?include_prereleases&label=changelog&color=blueviolet)](https://github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config/releases)
 
-Adds the Workflows of a generated bitrise.yml to the running Pipeline.
+Adds dynamically generated Workflows to the running Pipeline.
 
 <details>
 <summary>Description</summary>
@@ -65,7 +65,7 @@ If the generated YAML defines more than one Pipeline, choose the one to add:
 | --- | --- | --- | --- |
 | `content` | The generated bitrise.yml as a string.  Set exactly one of `content` and `content_file_path`. |  |  |
 | `content_file_path` | Path to a file that contains the generated bitrise.yml. The Step reads the file and sends its contents.  Set exactly one of `content` and `content_file_path`. |  |  |
-| `pipeline_name` | Which Pipeline of the generated bitrise.yml to add to the running Pipeline.  Leave it empty if the generated YAML defines exactly one Pipeline: that one is used. Required if it defines more than one. This is not the name of the running Pipeline. |  |  |
+| `pipeline_name` | Which Pipeline to select from the generated bitrise.yml.  Leave it empty if the generated YAML defines exactly one Pipeline: that one is used. Required if it defines more than one. This is not the name of the running Pipeline. |  |  |
 | `app_url` | URL of the app on Bitrise. The extend request goes to this app. | required | `$BITRISE_APP_URL` |
 | `build_slug` | Slug of the generator Workflow's build on Bitrise. | required | `$BITRISE_BUILD_SLUG` |
 | `build_api_token` | The build's API token. Bitrise uses it to check that the request comes from this build. | required, sensitive | `$BITRISE_BUILD_API_TOKEN` |
