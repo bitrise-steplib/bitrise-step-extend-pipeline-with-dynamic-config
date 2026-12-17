@@ -22,6 +22,9 @@ Add this step directly to your workflow in the [Bitrise Workflow Editor](https:/
 
 You can also run this step directly with [Bitrise CLI](https://github.com/bitrise-io/bitrise).
 
+> [!NOTE]
+> This Step is part of Dynamic Pipelines, which is in closed beta. It only works for workspaces enrolled in the beta, and its behavior and inputs may change before general availability.
+
 The Step must run in a Workflow that is part of a Pipeline. Generate the bitrise.yml in an earlier Step of the same Workflow, then pass it to this Step:
 
 ```yaml
